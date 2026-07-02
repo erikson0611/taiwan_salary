@@ -178,7 +178,8 @@ const DIST_LABELS = {json.dumps([str(b) for b in buckets_wan[:-1]], ensure_ascii
 const INDUSTRIES_ALL = {json.dumps(industries_all, ensure_ascii=False)};
 const SCATTER = {json.dumps(scatter_data, ensure_ascii=False)};
 const YEARS = [107,108,109,110,111,112,113,114];
-const YEAR_LABELS = ['107年','108年','109年','110年','111年','112年','113年','114年'];
+const toAD = yr => yr + 1911;
+const YEAR_LABELS = YEARS.map(y => toAD(y)+'年');
 """
 
 HTML = '''<!DOCTYPE html>
@@ -186,7 +187,7 @@ HTML = '''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣上市上櫃 非主管薪資總覽 107–114年</title>
+<title>台灣薪資觀測站 by Eric Chang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -233,6 +234,15 @@ nav {
   padding: 1.1rem 3rem; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;
 }
 .year-bar label { color: rgba(255,255,255,.8); font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; font-family: var(--font-mono); }
+.author-badge {
+  display: inline-flex; align-items: center; gap: .45rem;
+  margin-left: auto; padding: .4rem 1rem; border-radius: 20px;
+  background: #0A66C2; color: #fff; text-decoration: none;
+  font-size: .85rem; font-weight: 600; letter-spacing: .01em;
+  transition: filter .2s, transform .2s; flex-shrink: 0;
+}
+.author-badge:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.author-badge svg { flex-shrink: 0; }
 .year-pills { display: flex; gap: .5rem; flex-wrap: wrap; }
 .pill {
   background: transparent; border: 1px solid rgba(255,255,255,.35);
@@ -505,6 +515,7 @@ footer {
   }
   nav .nav-links::-webkit-scrollbar { display: none; }
   nav .nav-links li { flex-shrink: 0; }
+  .author-badge { margin-left: 0; width: 100%; justify-content: center; }
 
   /* reclaim horizontal space spent on padding */
   .card { padding: 1.5rem 1.25rem; }
@@ -560,24 +571,28 @@ footer {
 <div class="year-bar">
   <label>切換年度</label>
   <div class="year-pills">
-    <button class="pill" data-yr="107" onclick="setYear(107)">107年</button>
-    <button class="pill new-data" data-yr="108" onclick="setYear(108)">108年</button>
-    <button class="pill new-data" data-yr="109" onclick="setYear(109)">109年</button>
-    <button class="pill new-data" data-yr="110" onclick="setYear(110)">110年</button>
-    <button class="pill new-data" data-yr="111" onclick="setYear(111)">111年</button>
-    <button class="pill new-data" data-yr="112" onclick="setYear(112)">112年</button>
-    <button class="pill new-data" data-yr="113" onclick="setYear(113)">113年</button>
-    <button class="pill new-data active" data-yr="114" onclick="setYear(114)">114年</button>
+    <button class="pill" data-yr="107" onclick="setYear(107)">2018年</button>
+    <button class="pill new-data" data-yr="108" onclick="setYear(108)">2019年</button>
+    <button class="pill new-data" data-yr="109" onclick="setYear(109)">2020年</button>
+    <button class="pill new-data" data-yr="110" onclick="setYear(110)">2021年</button>
+    <button class="pill new-data" data-yr="111" onclick="setYear(111)">2022年</button>
+    <button class="pill new-data" data-yr="112" onclick="setYear(112)">2023年</button>
+    <button class="pill new-data" data-yr="113" onclick="setYear(113)">2024年</button>
+    <button class="pill new-data active" data-yr="114" onclick="setYear(114)">2025年</button>
   </div>
-  <span style="font-size:.95rem;color:rgba(255,255,255,.8)">107年: 上市 ｜ 108–114年: 上市+上櫃</span>
+  <span style="font-size:.95rem;color:rgba(255,255,255,.8)">2018年: 上市 ｜ 2019–2025年: 上市+上櫃</span>
+  <a href="https://www.linkedin.com/in/eric-chang-data/" target="_blank" rel="noopener" class="author-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.03-1.85-3.03-1.85 0-2.14 1.45-2.14 2.94v5.66H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+    <span>作者：Eric Chang</span>
+  </a>
 </div>
 
 <section id="hero">
   <div style="max-width:1200px">
-    <div class="hero-eyebrow">台灣上市上櫃公司 · 非擔任主管職務全時員工薪資 · 107–114年</div>
+    <div class="hero-eyebrow">台灣上市上櫃公司 · 非擔任主管職務全時員工薪資 · 2018–2025年</div>
     <div class="hero-layout">
       <div class="hero-main">
-        <div class="hero-year-label" id="hero-year-label">民國 114年度</div>
+        <div class="hero-year-label" id="hero-year-label">2025年度</div>
         <div class="hero-big-num">
           <span id="hero-num-val">93.3</span><span class="unit">萬元／人</span>
         </div>
@@ -592,7 +607,7 @@ footer {
         <div class="hero-stat-card">
           <div class="hsc-label">各公司薪資中位數的平均</div>
           <div class="hsc-val teal" id="hero-med-mean">81.1</div>
-          <div class="hsc-sub">萬元／人（108年起有中位數資料）</div>
+          <div class="hsc-sub">萬元／人（2019年起有中位數資料）</div>
         </div>
       </div>
     </div>
@@ -604,7 +619,7 @@ footer {
   <section id="trends">
     <div class="section-head">
       <div class="section-title">歷年薪資趨勢</div>
-      <div class="section-count">107–114年（民國）</div>
+      <div class="section-count">2018–2025年</div>
     </div>
     <div class="card">
       <div class="legend">
@@ -623,7 +638,7 @@ footer {
   <section id="industry">
     <div class="section-head">
       <div class="section-title">各產業平均薪資排名</div>
-      <div class="section-count" id="industry-year-label">114年</div>
+      <div class="section-count" id="industry-year-label">2025年</div>
     </div>
     <div class="card">
       <div class="legend" style="font-size:.78rem">
@@ -638,7 +653,7 @@ footer {
   <section id="dist">
     <div class="section-head">
       <div class="section-title">薪資分布</div>
-      <div class="section-count" id="dist-year-label">114年</div>
+      <div class="section-count" id="dist-year-label">2025年</div>
     </div>
     <div class="card">
       <div class="legend" style="font-size:.78rem">
@@ -653,7 +668,7 @@ footer {
   <section id="scatter">
     <div class="section-head">
       <div class="section-title">員工人數 vs 薪資分布</div>
-      <div class="section-count" id="scatter-year-label">114年</div>
+      <div class="section-count" id="scatter-year-label">2025年</div>
     </div>
     <div class="card">
       <div class="scatter-controls">
@@ -694,7 +709,7 @@ footer {
       <div class="section-count" id="table-company-count"></div>
     </div>
     <div class="data-note">
-      📌 107年資料：MOPS 上市公司；108–114年：上市與上櫃公司。薪資單位：萬元新台幣／人／年。
+      📌 2018年資料：MOPS 上市公司；2019–2025年：上市與上櫃公司。薪資單位：萬元新台幣／人／年。
     </div>
     <div class="card" style="margin-top:1rem">
       <div class="table-controls">
@@ -703,14 +718,14 @@ footer {
           <option value="">所有產業</option>
         </select>
         <select class="year-select-table" id="tableYear" onchange="filterTable()">
-          <option value="114">114年</option>
-          <option value="113">113年</option>
-          <option value="112">112年</option>
-          <option value="111">111年</option>
-          <option value="110">110年</option>
-          <option value="109">109年</option>
-          <option value="108">108年</option>
-          <option value="107">107年</option>
+          <option value="114">2025年</option>
+          <option value="113">2024年</option>
+          <option value="112">2023年</option>
+          <option value="111">2022年</option>
+          <option value="110">2021年</option>
+          <option value="109">2020年</option>
+          <option value="108">2019年</option>
+          <option value="107">2018年</option>
         </select>
         <select class="type-select" id="typeFilter" onchange="filterTable()">
           <option value="">上市+上櫃</option>
@@ -780,8 +795,8 @@ footer {
 </div>
 
 <footer>
-  <p>資料來源：公開資訊觀測站（MOPS）「非擔任主管職務之全時員工薪資資訊彙總表」，107–114年（2018–2025）</p>
-  <p style="margin-top:.35rem">薪資單位：萬元新台幣／人／年 ｜ 107年：上市公司 ｜ 108–114年：上市+上櫃公司 ｜ 僅供參考，不作任何投資建議</p>
+  <p>資料來源：公開資訊觀測站（MOPS）「非擔任主管職務之全時員工薪資資訊彙總表」，2018–2025年</p>
+  <p style="margin-top:.35rem">薪資單位：萬元新台幣／人／年 ｜ 2018年：上市公司 ｜ 2019–2025年：上市+上櫃公司 ｜ 僅供參考，不作任何投資建議</p>
 </footer>
 
 <script>
@@ -970,7 +985,7 @@ function updateIndustryChart() {
     });
   }
   industryChart.update();
-  document.getElementById('industry-year-label').textContent = currentYear+'年';
+  document.getElementById('industry-year-label').textContent = toAD(currentYear)+'年';
 }
 
 // ─── Dist Chart ───────────────────────────────────────────────────────────
@@ -1035,13 +1050,13 @@ function updateDistChart() {
     borderRadius: 3, barPercentage: .9
   }];
   distChart.update();
-  document.getElementById('dist-year-label').textContent = currentYear+'年';
+  document.getElementById('dist-year-label').textContent = toAD(currentYear)+'年';
 }
 
 // ─── Hero ─────────────────────────────────────────────────────────────────
 function updateHero() {
   const s = YEARLY_STATS[currentYear];
-  document.getElementById('hero-year-label').textContent = '民國 '+currentYear+'年度';
+  document.getElementById('hero-year-label').textContent = toAD(currentYear)+'年度';
   const prevEl = document.getElementById('hero-num-val');
   const displayVal = (s.avg_wt != null) ? s.avg_wt : s.avg_mean;
   animateNum(prevEl, parseFloat(prevEl.textContent)||0, displayVal, 1);
@@ -1248,7 +1263,7 @@ function renderHistoryTable() {
              `<td class="td-num" style="color:var(--teal)">${d.median ? d.median.toFixed(1) : '—'}</td>` +
              `<td class="td-num">${cntStr}</td>`;
     }).join('');
-    return `<tr><td>${y}年</td>${cells}</tr>`;
+    return `<tr><td>${toAD(y)}年</td>${cells}</tr>`;
   }).join('');
 }
 
@@ -1449,7 +1464,7 @@ function initScatterCharts() {
 
   document.getElementById('scatterPointCount').textContent =
     `平均薪資 ${avgPts.length} 點 ／ 中位數 ${medPts.length} 點`;
-  document.getElementById('scatter-year-label').textContent = currentYear+'年';
+  document.getElementById('scatter-year-label').textContent = toAD(currentYear)+'年';
 }
 
 function setScatterFilter(btn, minC, maxC) {
